@@ -1,12 +1,13 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createEntityAdapter, createSlice } from "@reduxjs/toolkit";
 import { addContact, deleteContact, fetchContacts } from "./contactsOperations";
 
+const contactsAdapter = createEntityAdapter();
+
 const initialState = {
-  contacts: {
-    items: [],
+  contacts: contactsAdapter.getInitialState({
     isLoading: false,
     error: null,
-  },
+  }),
   filter: "",
 };
 
@@ -26,7 +27,7 @@ const contactsSlice = createSlice({
       })
       .addCase(fetchContacts.fulfilled, (state, action) => {
         state.contacts.isLoading = false;
-        state.contacts.items = action.payload;
+        contactsAdapter.setAll(state.contacts, action.payload);
       })
       .addCase(fetchContacts.rejected, (state, action) => {
         state.contacts.isLoading = false;
@@ -38,7 +39,7 @@ const contactsSlice = createSlice({
       })
       .addCase(addContact.fulfilled, (state, action) => {
         state.contacts.isLoading = false;
-        state.contacts.items.push(action.payload);
+        contactsAdapter.addOne(state.contacts, action.payload);
       })
       .addCase(addContact.rejected, (state, action) => {
         state.contacts.isLoading = false;
@@ -50,9 +51,7 @@ const contactsSlice = createSlice({
       })
       .addCase(deleteContact.fulfilled, (state, action) => {
         state.contacts.isLoading = false;
-        state.contacts.items = state.contacts.items.filter(
-          (contact) => contact.id !== action.payload
-        );
+        contactsAdapter.removeOne(state.contacts, action.payload);
       })
       .addCase(deleteContact.rejected, (state, action) => {
         state.contacts.isLoading = false;
@@ -62,4 +61,7 @@ const contactsSlice = createSlice({
 });
 
 export const { setFilter } = contactsSlice.actions;
+export const contactsSelectors = contactsAdapter.getSelectors(
+  (state) => state.contacts
+);
 export default contactsSlice.reducer;
