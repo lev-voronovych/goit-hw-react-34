@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { ContactForm } from "./components/ContactForm/ContactForm";
 import { ContactList } from "./components/ContactList/ContactList";
@@ -11,6 +11,7 @@ import {
 import {
   selectContacts,
   selectError,
+  selectFilteredContacts,
   selectFilter,
   selectIsLoading,
 } from "./redux/selectors";
@@ -23,17 +24,11 @@ function App() {
   const filter = useSelector(selectFilter);
   const isLoading = useSelector(selectIsLoading);
   const error = useSelector(selectError);
+  const filteredContacts = useSelector(selectFilteredContacts);
 
   useEffect(() => {
     dispatch(fetchContacts());
   }, [dispatch]);
-
-  const filteredContacts = useMemo(() => {
-    const normalizedFilter = filter.trim().toLowerCase();
-    return contacts.filter((contact) =>
-      contact.name.toLowerCase().includes(normalizedFilter)
-    );
-  }, [contacts, filter]);
 
   const handleAddContact = (newContact) => {
     const normalizedName = newContact.name.trim().toLowerCase();
